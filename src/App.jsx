@@ -4,6 +4,7 @@ import { ArrowLeft, ArrowRight, Instagram, Mail, Menu, Minus, Plus, Search, Shop
 
 const images = {
   hero: 'https://images.unsplash.com/photo-1549465220-1a8b9238cd48?auto=format&fit=crop&w=1800&q=85',
+  personalGiftBox: '/personalised-giftbox.jpg',
   romance: 'https://images.unsplash.com/photo-1518895949257-7621c3c786d7?auto=format&fit=crop&w=900&q=85',
   quirky: 'https://images.unsplash.com/photo-1513201099705-a9746e1e201f?auto=format&fit=crop&w=900&q=85',
   people: 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=85',
@@ -153,7 +154,7 @@ function Home({ products, makers }) {
 
       <section className="box-feature">
         <div className="box-feature-copy"><span className="eyebrow">Make it personal</span><h2>Your box.<br />Your little world.</h2><p>Pick the things that remind you of them. Add a note, choose a keepsake and create a gift that feels completely yours.</p><Link className="button dark" to="/box">Build a gift box</Link></div>
-        <div className="box-feature-image"><img src="https://images.unsplash.com/photo-1607344645866-009c7d5b3e06?auto=format&fit=crop&w=1200&q=85" alt="Personalised gift box" /><div className="box-note">Wrapped with care</div></div>
+        <div className="box-feature-image"><img src={images.personalGiftBox} alt="Personalised gift box filled with thoughtful keepsakes" /><div className="box-note">Wrapped with care</div></div>
       </section>
 
       <section className="section">
@@ -242,20 +243,43 @@ function BoxBuilder() {
   const [theme, setTheme] = useState('Soft memories')
   const [message, setMessage] = useState('')
   const [recipient, setRecipient] = useState('')
-  const packagePrices = {'Mini Box':399,'The Thoughtful Box':699,'The Everything Box':999}
-  const extras = [{name:'Handwritten letter',price:149},{name:'Mini photo print',price:99},{name:'Crochet flower',price:199},{name:'Tiny trinket',price:129},{name:'Personalised postcard',price:149},{name:'Surprise item',price:179}]
+  const packages = {
+    'Mini Box': { price: 399, description: 'A gift box with tissue wrapping and 1 keepsake of your choice.' },
+    'The Thoughtful Box': { price: 699, description: 'A ribbon-wrapped box with tissue, 3 keepsakes and a personalised card.' },
+    'The Everything Box': { price: 999, description: 'A premium gift box with ribbon, 5 keepsakes and a personalised card.' },
+  }
+  const extras = [
+    { name:'Handwritten letter', price:149, description:'A 1-page letter written in a hand-picked style.' },
+    { name:'Mini photo print', price:99, description:'One 4 x 6 inch print of your favourite memory.' },
+    { name:'Crochet flower', price:199, description:'A handmade, long-lasting flower tied with a ribbon.' },
+    { name:'Tiny trinket', price:129, description:'A small surprise keepsake chosen for your theme.' },
+    { name:'Personalised postcard', price:149, description:'A postcard with your message and a custom name or title.' },
+    { name:'Surprise item', price:179, description:'A themed item selected especially for the recipient.' },
+  ]
   const toggle = (item) => setSelected(s => s.includes(item) ? s.filter(v => v !== item) : [...s,item])
-  const customTotal = packagePrices[pack] + extras.reduce((sum,e) => selected.includes(e.name) ? sum+e.price : sum,0)
+  const customTotal = packages[pack].price + extras.reduce((sum,e) => selected.includes(e.name) ? sum+e.price : sum,0)
   return (
     <div className="builder-page">
       <div className="builder-hero"><span>Build Your Own Box</span><h1>Your box. Your little world.</h1></div>
       <div className="builder-layout page-width">
         <div className="builder-options">
-          <section><span className="step">01</span><h2>Choose a box</h2><div className="package-grid">{Object.entries(packagePrices).map(([name,price]) => <button className={pack===name?'package active':'package'} onClick={() => setPack(name)} key={name}><strong>{name}</strong><span>{formatPrice(price)}</span></button>)}</div></section>
-          <section><span className="step">02</span><h2>Fill it with meaning</h2><div className="extras-grid">{extras.map(e => <button className={selected.includes(e.name)?'extra active':'extra'} onClick={() => toggle(e.name)} key={e.name}><span className="extra-check">{selected.includes(e.name)?'✓':'+'}</span><div><strong>{e.name}</strong><small>{formatPrice(e.price)}</small></div></button>)}</div></section>
+          <section><span className="step">01</span><h2>Choose a box</h2><div className="package-grid">{Object.entries(packages).map(([name,item]) => <button className={pack===name?'package active':'package'} onClick={() => setPack(name)} key={name}><strong>{name}</strong><span>{formatPrice(item.price)}</span><small>{item.description}</small></button>)}</div></section>
+          <section><span className="step">02</span><h2>Fill it with meaning</h2><div className="extras-grid">{extras.map(e => <button className={selected.includes(e.name)?'extra active':'extra'} onClick={() => toggle(e.name)} key={e.name}><span className="extra-check">{selected.includes(e.name)?'✓':'+'}</span><div><strong>{e.name}</strong><small>{formatPrice(e.price)}</small><em>{e.description}</em></div></button>)}</div></section>
           <section><span className="step">03</span><h2>Add the feeling</h2><div className="theme-row">{['Soft memories','Birthday joy','Romantic','Quirky'].map(t => <button className={theme===t?'theme active':'theme'} onClick={() => setTheme(t)} key={t}>{t}</button>)}</div><label>Recipient name<input value={recipient} onChange={e => setRecipient(e.target.value)} placeholder="Who is this little world for?" /></label><label>Your note<textarea value={message} onChange={e => setMessage(e.target.value)} placeholder="Write something they will keep..." /></label></section>
         </div>
-        <aside className="box-summary"><div className="box-preview"><div className="mini-box"><span>{theme}</span></div></div><h3>Your little box</h3><p>{pack}</p><ul>{selected.map(s => <li key={s}><span>{s}</span><button onClick={() => toggle(s)}><X size={13}/></button></li>)}</ul>{recipient && <p className="recipient">Made for <strong>{recipient}</strong></p>}<div className="summary-total"><span>Estimated total</span><strong>{formatPrice(customTotal)}</strong></div><button className="button dark full" onClick={() => addToCart({id:`box-${Date.now()}`,name:`Custom Box · ${pack}`,price:customTotal,image:images.hero,description:`${theme}; ${selected.join(', ')}; Recipient: ${recipient}; Note: ${message}`})}>Add customised box</button></aside>
+        <aside className="box-summary">
+          <div className="box-preview"><img src={images.personalGiftBox} alt={`Personalised ${pack} preview`} /><div className="box-preview-label">{theme}</div></div>
+          <h3>Your little box</h3>
+          <p className="box-description">{packages[pack].description}</p>
+          <ul className="price-breakdown">
+            <li><span><strong>{pack}</strong><small>Box and wrapping</small></span><strong>{formatPrice(packages[pack].price)}</strong></li>
+            {extras.filter(e => selected.includes(e.name)).map(e => <li key={e.name}><span><strong>{e.name}</strong><small>{e.description}</small></span><strong>{formatPrice(e.price)}</strong></li>)}
+          </ul>
+          {recipient && <p className="recipient">Made for <strong>{recipient}</strong></p>}
+          {message && <p className="recipient box-note-preview">Note: <strong>{message}</strong></p>}
+          <div className="summary-total"><span>Estimated total</span><strong>{formatPrice(customTotal)}</strong></div>
+          <button className="button dark full" onClick={() => addToCart({id:`box-${Date.now()}`,name:`Custom Box · ${pack}`,price:customTotal,image:images.personalGiftBox,personalisation:`Theme: ${theme}; Recipient: ${recipient}; Note: ${message}; Hamper items: ${selected.join(', ')}`,description:`${theme}; ${selected.join(', ')}; Recipient: ${recipient}; Note: ${message}`})}>Add customised box</button>
+        </aside>
       </div>
     </div>
   )
